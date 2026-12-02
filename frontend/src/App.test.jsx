@@ -63,4 +63,18 @@ describe("Event Portal", () => {
 
     expect(screen.getByText("No events found")).toBeInTheDocument();
   });
+
+  test("confirms registration inline and closes modal with Escape", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    const eventCard = screen.getByText("Future of AI Summit").closest("article");
+    await user.click(within(eventCard).getByRole("button", { name: /explore/i }));
+
+    await user.click(screen.getByRole("button", { name: /register now/i }));
+    expect(screen.getByText(/spot reserved/i)).toBeInTheDocument();
+
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
 });
