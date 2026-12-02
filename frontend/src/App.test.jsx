@@ -64,3 +64,7 @@ describe("Event Portal", () => {
     expect(screen.getByText("No events found")).toBeInTheDocument();
   });
 });
+
+  test("CI failure demonstration", () => {
+    expect(true).toBe(false);
+  });
