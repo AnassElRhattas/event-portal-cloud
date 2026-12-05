@@ -4,7 +4,7 @@ Mini-projet n°7 : publier un portail d'événements avec une chaîne CI/CD (Azu
 
 ## Portail
 
-Application statique React/Vite : catalogue de démonstration, recherche par titre, ville ou catégorie, filtres, détails et simulation d'inscription. Aucun paiement, backend, compte utilisateur ou réservation réelle. Les données sont dans `frontend/src/data/events.js`.
+Application statique React/Vite : catalogue de démonstration, recherche par titre, ville ou catégorie, filtres combinés (catégorie, ville), tri par date ou prix, favoris locaux persistants, détails accessibles au clavier et simulation d'inscription. Les favoris sont stockés uniquement dans localStorage du navigateur. Les inscriptions de démonstration restent en mémoire pendant la session. Aucun paiement, backend, compte utilisateur ou réservation réelle. Les données sont dans `frontend/src/data/events.js`.
 
 Production (URL relevée dans les journaux Azure du 2 décembre 2026) : https://purple-water-06f1ea910.3.azurestaticapps.net
 
@@ -42,7 +42,7 @@ flowchart TD
   H -->|Merge vers main| B
 ```
 
-Le workflow valide et compile le code une seule fois par exécution. Azure reçoit uniquement l'artefact `evently-dist`, grâce à `skip_app_build: true`. Le job Azure Deployment dépend du job Frontend Validation. Le SHA court affiché dans le pied de page permet d'identifier la version publiée. Les PR issues de forks sont testées mais ne reçoivent pas les secrets de déploiement. Une PR fermée supprime sa prévisualisation. Les pushes sur feature/dev n'entraînent pas de publication.
+Le workflow valide et compile le code une seule fois par exécution. Azure reçoit uniquement l'artefact `evently-dist`, grâce à `skip_app_build: true`. Le job Azure Deployment dépend du job Frontend Validation. Le pied de page affiche l'environnement (Preview / Production / Local development) et le SHA court du commit compilé. Les images externes indisponibles sont remplacées par une illustration locale. Les PR issues de forks sont testées mais ne reçoivent pas les secrets de déploiement. Une PR fermée supprime sa prévisualisation. Les pushes sur feature/dev n'entraînent pas de publication.
 
 ## Configuration GitHub et Azure
 

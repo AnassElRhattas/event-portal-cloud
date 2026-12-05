@@ -1,4 +1,4 @@
-﻿/* ===== Evently - Event Portal ===== */
+/* ===== Evently - Event Portal ===== */
 
 #root {
   width: 100%;
@@ -903,4 +903,20 @@ main {
     flex-direction: column;
     align-items: flex-start;
   }
+}
+
+/* Catalog controls and local favorites */
+.catalog-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 0 0 24px; }
+.catalog-field { display: grid; gap: 5px; min-width: 160px; color: var(--text-secondary); font-size: .82rem; }
+.catalog-field select { width: 100%; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--bg-surface); color: var(--text-primary); font: inherit; }
+.catalog-controls > button { min-height: 40px; }
+.favorite-button { position: absolute; right: 12px; bottom: 12px; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(255,255,255,.32); background: rgba(9,9,13,.85); color: #fff; font-size: 1.45rem; }
+.favorite-button[aria-pressed="true"] { color: #fda4af; border-color: #fda4af; }
+.favorite-button:hover { background: var(--bg-elevated); }
+.primary-button:disabled { opacity: .75; cursor: default; transform: none; }
+.build-info { font-family: ui-monospace, monospace; font-size: .75rem; }
+.build-info > span { color: var(--accent-hover); }
+@media (max-width: 520px) {
+  .catalog-field { flex: 1 1 100%; }
+  .catalog-controls > button { flex: 1 1 auto; }
 }

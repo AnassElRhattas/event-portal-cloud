@@ -42,6 +42,7 @@ jobs:
       - name: Build validated frontend
         env:
           VITE_APP_VERSION: ${{ github.sha }}
+          VITE_APP_ENV: ${{ github.event_name == 'pull_request' && 'Preview' || (github.ref == 'refs/heads/main' && 'Production' || 'Development') }}
         run: npm run build
       - name: Check deployable files
         run: |

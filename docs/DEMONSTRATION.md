@@ -17,7 +17,7 @@ git pull --ff-only origin dev
 git switch -c feature/demo-exam
 ```
 
-Modifier le titre d'un événement ou un texte visible dans le portail, sans casser les tests existants. Puis :
+Modifier un texte visible dans le portail, par exemple le slogan de la section About, sans modifier les titres attendus par les tests. Montrer également le tri, les filtres combinés et les favoris locaux. Puis :
 
 ```powershell
 git add frontend
