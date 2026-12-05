@@ -1,8 +1,10 @@
-﻿import { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import EventCard from "./components/EventCard";
 import EventModal from "./components/EventModal";
 import { events } from "./data/events";
 import "./App.css";
+
+const buildVersion = import.meta.env.VITE_APP_VERSION?.slice(0, 7) || "local";
 
 const categories = ["All events", "Technology", "Business", "Design", "Music"];
 
@@ -55,7 +57,7 @@ function App() {
               Discover moments<br />that <span>matter.</span>
             </h1>
             <p>
-              Find the experiences, people and ideas that make every moment memorable. Your next great event starts here.
+              Find the experiences, people and ideas that make every moment memorable. Explore our demonstration catalog; events and bookings are illustrative.
             </p>
             <a href="#discover" className="hero-button">
               Discover events <span aria-hidden="true">↓</span>
@@ -177,7 +179,7 @@ function App() {
           <span className="brand-icon">E</span> evently<span className="brand-dot">.</span>
         </a>
         <span>Discover more. Experience more.</span>
-        <span>© 2026 Evently</span>
+        <span>© 2026 Evently · Build {buildVersion}</span>
       </footer>
 
       <EventModal event={selectedEvent} onClose={() => setSelectedEvent(null)} />

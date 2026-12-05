@@ -1,48 +1,109 @@
-name: Azure Static Web Apps CI/CD
+name: Evently - CI/CD
 
 on:
   push:
-    branches:
-      - main
-
+    branches: [main, dev, 'feature/**']
   pull_request:
+    branches: [main, dev]
     types: [opened, synchronize, reopened, closed]
-    branches:
-      - dev
-      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: evently-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'push' || github.ref != 'refs/heads/main' }}
 
 jobs:
-  build_and_deploy_job:
-    if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.action != 'closed')
+  validate:
+    name: Frontend Validation
+    if: github.event_name != 'pull_request' || github.event.action != 'closed'
     runs-on: ubuntu-latest
-    name: Build and Deploy Job
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v5
         with:
-          submodules: true
-          lfs: false
-      - name: Build And Deploy
-        id: builddeploy
-        uses: Azure/static-web-apps-deploy@v1
+          persist-credentials: false
+      - uses: actions/setup-node@v5
         with:
-          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_PURPLE_WATER_06F1EA910 }}
-          repo_token: ${{ secrets.GITHUB_TOKEN }} # Used for Github integrations (i.e. PR comments)
-          action: "upload"
-          ###### Repository/Build Configurations - These values can be configured to match your app requirements. ######
-          # For more information regarding Static Web App workflow configurations, please visit: https://aka.ms/swaworkflowconfig
-          app_location: "frontend" # App source code path
-          api_location: "" # Api source code path - optional
-          output_location: "dist" # Built app content directory - optional
-          ###### End of Repository/Build Configurations ######
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Run ESLint
+        run: npm run lint
+      - name: Run automated tests
+        run: npm run test:run
+      - name: Build validated frontend
+        env:
+          VITE_APP_VERSION: ${{ github.sha }}
+        run: npm run build
+      - name: Check deployable files
+        run: |
+          test -s dist/index.html
+          test -s dist/staticwebapp.config.json
+      - name: Store validated build
+        uses: actions/upload-artifact@v4
+        with:
+          name: evently-dist
+          path: frontend/dist/
+          if-no-files-found: error
+          retention-days: 7
 
-  close_pull_request_job:
-    if: github.event_name == 'pull_request' && github.event.action == 'closed'
+  deploy:
+    name: Azure Deployment
+    needs: validate
+    if: >-
+      needs.validate.result == 'success' &&
+      ((github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'pull_request' && github.event.action != 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository))
     runs-on: ubuntu-latest
-    name: Close Pull Request Job
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
-      - name: Close Pull Request
-        id: closepullrequest
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Retrieve validated build
+        uses: actions/download-artifact@v4
+        with:
+          name: evently-dist
+          path: frontend/dist
+      - name: Publish validated build to Azure
+        id: azure
         uses: Azure/static-web-apps-deploy@v1
         with:
           azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_PURPLE_WATER_06F1EA910 }}
-          action: "close"
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          action: upload
+          app_location: frontend/dist
+          api_location: ''
+          output_location: ''
+          skip_app_build: true
+      - name: Report deployment
+        env:
+          SITE_URL: ${{ steps.azure.outputs.static_web_app_url }}
+        run: |
+          printf '### Azure deployment\n\nURL: %s\n\nValidated commit: `%s`\n' "$SITE_URL" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+
+  close-preview:
+    name: Close Azure Preview
+    if: >-
+      github.event_name == 'pull_request' && github.event.action == 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Remove preview environment
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_PURPLE_WATER_06F1EA910 }}
+          action: close

@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export default function EventModal({ event, onClose }) {
   const [registeredEventId, setRegisteredEventId] = useState(null);
@@ -107,7 +107,7 @@ export default function EventModal({ event, onClose }) {
                 <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
                 <polyline points="22 4 12 14.01 9 11.01" />
               </svg>
-              <span>Spot reserved (demo mode — no booking service connected).</span>
+              <span>Spot reserved in demo mode only — no actual reservation or payment has been made.</span>
             </div>
           )}
         </div>
