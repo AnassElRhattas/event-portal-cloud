@@ -25,7 +25,7 @@ git commit -m "demo: update event portal"
 git push -u origin feature/demo-exam
 ```
 
-Ouvrir une PR vers dev. Dans Actions, montrer Frontend Validation en vert, puis Azure Deployment en vert. Ouvrir l'URL affichée dans le résumé ou les logs, et comparer la modification et le numéro de build avec la production, qui reste inchangée.
+Ouvrir une PR vers dev. Les pushes sur une branche feature seule ne déclenchent pas la CI ; la PR déclenche la validation, puis chaque nouveau commit relance automatiquement les contrôles. Dans Actions, montrer Frontend Validation en vert, puis Azure Deployment en vert. Ouvrir l'URL affichée dans le résumé ou les logs, et comparer la modification et le numéro de build avec la production, qui reste inchangée.
 
 ## 2. Échec volontaire
 

@@ -32,7 +32,7 @@ npm run preview
 
 ```mermaid
 flowchart TD
-  A[Push feature/dev ou Pull Request] --> B[Frontend Validation]
+  A[Push main/dev ou Pull Request] --> B[Frontend Validation]
   B --> C[npm ci puis ESLint puis Vitest]
   C -->|Échec| D[Build et déploiement bloqués]
   C -->|Succès| E[Build Vite et artefact evently-dist]
@@ -42,7 +42,7 @@ flowchart TD
   H -->|Merge vers main| B
 ```
 
-Le workflow valide et compile le code une seule fois par exécution. Azure reçoit uniquement l'artefact `evently-dist`, grâce à `skip_app_build: true`. Le job Azure Deployment dépend du job Frontend Validation. Le pied de page affiche l'environnement (Preview / Production / Local development) et le SHA court du commit compilé. Les images externes indisponibles sont remplacées par une illustration locale. Les PR issues de forks sont testées mais ne reçoivent pas les secrets de déploiement. Une PR fermée supprime sa prévisualisation. Les pushes sur feature/dev n'entraînent pas de publication.
+Le workflow valide et compile le code une seule fois par exécution. Azure reçoit uniquement l'artefact `evently-dist`, grâce à `skip_app_build: true`. Le job Azure Deployment dépend du job Frontend Validation. Le pied de page affiche l'environnement (Preview / Production / Local development) et le SHA court du commit compilé. Les images externes indisponibles sont remplacées par une illustration locale. Les PR issues de forks sont testées mais ne reçoivent pas les secrets de déploiement. Une PR fermée supprime sa prévisualisation. Les branches feature sont validées automatiquement à l'ouverture et à chaque mise à jour de leur PR (pas de second workflow sur le push). Les pushes sur dev sont validés sans publication ; seuls les pushes sur main publient en production. Cette configuration évite qu'une exécution annulée sur une branche de démonstration bloque une autre PR partageant le même commit.
 
 ## Configuration GitHub et Azure
 

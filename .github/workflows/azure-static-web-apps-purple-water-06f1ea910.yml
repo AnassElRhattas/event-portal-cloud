@@ -2,7 +2,7 @@ name: Evently - CI/CD
 
 on:
   push:
-    branches: [main, dev, 'feature/**']
+    branches: [main, dev]
   pull_request:
     branches: [main, dev]
     types: [opened, synchronize, reopened, closed]
@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: evently-${{ github.event.pull_request.number || github.ref }}
+  group: evently-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('{0}-{1}', github.event_name, github.ref) }}
   cancel-in-progress: ${{ github.event_name != 'push' || github.ref != 'refs/heads/main' }}
 
 jobs:
