@@ -1,4 +1,4 @@
-﻿@import url("https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Space+Grotesk:wght@500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Space+Grotesk:wght@500;600;700&display=swap");
 
 :root {
   --bg-canvas: #09090d;
@@ -11,7 +11,7 @@
 
   --text-primary: #f4f4f8;
   --text-secondary: #a1a1b5;
-  --text-muted: #717186;
+  --text-muted: #9999ad;
 
   --accent: #a78bfa;
   --accent-hover: #c4b5fd;

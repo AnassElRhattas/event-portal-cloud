@@ -1,31 +1,50 @@
-﻿import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export default function EventModal({ event, onClose }) {
-  const [registeredEventId, setRegisteredEventId] = useState(null);
+  const [registeredEventIds, setRegisteredEventIds] = useState([]);
+  const modalRef = useRef(null);
   const closeButtonRef = useRef(null);
 
   useEffect(() => {
     if (!event) return undefined;
 
+    const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     closeButtonRef.current?.focus();
 
     const handleKeyDown = (e) => {
-      if (e.key === "Escape") {
-        onClose();
+      if (e.key === "Escape") onClose();
+      if (e.key === "Tab") {
+        const focusable = [...(modalRef.current?.querySelectorAll("button:not([disabled]), a[href], input, select, textarea, [tabindex='0']") || [])];
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last?.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first?.focus();
+        }
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previousFocus?.focus();
+    };
   }, [event, onClose]);
 
   if (!event) return null;
 
-  const isRegistered = registeredEventId === event.id;
+  const isRegistered = registeredEventIds.includes(event.id);
 
   return (
     <div className="modal-overlay" onClick={onClose}>
       <section
+        ref={modalRef}
         className="event-modal"
         role="dialog"
         aria-modal="true"
@@ -42,7 +61,7 @@ export default function EventModal({ event, onClose }) {
           ×
         </button>
 
-        <img src={event.image} alt={event.title} className="modal-image" />
+        <img src={event.image} alt={event.title} className="modal-image" onError={(e) => { if (!e.currentTarget.src.endsWith("/event-placeholder.svg")) e.currentTarget.src = "/event-placeholder.svg"; }} />
 
         <div className="modal-content">
           <span className="event-category modal-category">{event.category}</span>
@@ -95,9 +114,10 @@ export default function EventModal({ event, onClose }) {
             <button
               type="button"
               className="primary-button"
-              onClick={() => setRegisteredEventId(event.id)}
+              disabled={isRegistered}
+              onClick={() => setRegisteredEventIds((current) => [...current, event.id])}
             >
-              {isRegistered ? "Registered ✓" : "Register now ↗"}
+              {isRegistered ? "Registered (demo) ✓" : "Register now (demo) ↗"}
             </button>
           </div>
 
@@ -107,7 +127,7 @@ export default function EventModal({ event, onClose }) {
                 <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
                 <polyline points="22 4 12 14.01 9 11.01" />
               </svg>
-              <span>Spot reserved (demo mode — no booking service connected).</span>
+              <span>Spot reserved in demo mode only — no actual reservation or payment has been made.</span>
             </div>
           )}
         </div>
