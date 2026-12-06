@@ -1,15 +1,59 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import EventCard from "./components/EventCard";
 import EventModal from "./components/EventModal";
 import { events } from "./data/events";
 import "./App.css";
 
-const categories = ["All events", "Technology", "Business", "Design", "Music"];
+const buildVersion = import.meta.env.VITE_APP_VERSION?.slice(0, 7) || "local";
+
+const categories = ["All events", ...new Set(events.map((event) => event.category))];
+const cities = [...new Set(events.map((event) => event.location))].sort();
+const favoritesKey = "evently-favorites-v1";
+const environment = import.meta.env.VITE_APP_ENV || "Local development";
+const monthOrder = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+
+function dateOrder(event) {
+  return Number(event.year) * 10000 + (monthOrder.indexOf(event.month) + 1) * 100 + Number(event.day);
+}
+
+function loadFavorites() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(favoritesKey) || "[]");
+    return Array.isArray(saved) ? events.filter((event) => saved.includes(event.id)).map((event) => event.id) : [];
+  } catch {
+    return [];
+  }
+}
 
 function App() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All events");
   const [selectedEvent, setSelectedEvent] = useState(null);
+  const [city, setCity] = useState("");
+  const [sort, setSort] = useState("date");
+  const [favorites, setFavorites] = useState(loadFavorites);
+  const [onlyFavorites, setOnlyFavorites] = useState(false);
+  const closeEvent = useCallback(() => setSelectedEvent(null), []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(favoritesKey, JSON.stringify(favorites));
+    } catch {
+      // The portal remains usable when browser storage is unavailable.
+    }
+  }, [favorites]);
+
+  function toggleFavorite(id) {
+    setFavorites((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
+  }
+
+  function resetFilters() {
+    setSearch("");
+    setCategory("All events");
+    setCity("");
+    setSort("date");
+    setOnlyFavorites(false);
+  }
 
   const filteredEvents = useMemo(() => {
     return events.filter((event) => {
@@ -21,9 +65,15 @@ function App() {
         event.location.toLowerCase().includes(query) ||
         event.category.toLowerCase().includes(query);
 
-      return matchesCategory && matchesSearch;
+      return matchesCategory && matchesSearch &&
+        (!city || event.location === city) &&
+        (!onlyFavorites || favorites.includes(event.id));
+    }).sort((first, second) => {
+      if (sort === "price-asc") return first.price - second.price || dateOrder(first) - dateOrder(second);
+      if (sort === "price-desc") return second.price - first.price || dateOrder(first) - dateOrder(second);
+      return dateOrder(first) - dateOrder(second);
     });
-  }, [search, category]);
+  }, [search, category, city, sort, onlyFavorites, favorites]);
 
   const formatStat = (count) => String(count).padStart(2, "0");
 
@@ -55,7 +105,7 @@ function App() {
               Discover moments<br />that <span>matter.</span>
             </h1>
             <p>
-              Find the experiences, people and ideas that make every moment memorable. Your next great event starts here.
+              Find the experiences, people and ideas that make every moment memorable. Explore our demonstration catalog; events and bookings are illustrative.
             </p>
             <a href="#discover" className="hero-button">
               Discover events <span aria-hidden="true">↓</span>
@@ -128,9 +178,31 @@ function App() {
             </div>
           </div>
 
+          <div className="catalog-controls">
+            <label className="catalog-field">
+              <span>City</span>
+              <select value={city} onChange={(event) => setCity(event.target.value)}>
+                <option value="">All cities</option>
+                {cities.map((item) => <option key={item} value={item}>{item}</option>)}
+              </select>
+            </label>
+            <label className="catalog-field">
+              <span>Sort by</span>
+              <select value={sort} onChange={(event) => setSort(event.target.value)}>
+                <option value="date">Date (earliest first)</option>
+                <option value="price-asc">Price (low to high)</option>
+                <option value="price-desc">Price (high to low)</option>
+              </select>
+            </label>
+            <button type="button" className={`filter-button ${onlyFavorites ? "filter-active" : ""}`} aria-pressed={onlyFavorites} onClick={() => setOnlyFavorites((value) => !value)}>
+              My favorites ({favorites.length})
+            </button>
+            <button type="button" className="filter-button" onClick={resetFilters}>Reset filters</button>
+          </div>
+
           <div className="events-grid">
             {filteredEvents.map((event) => (
-              <EventCard key={event.id} event={event} onSelect={setSelectedEvent} />
+              <EventCard key={event.id} event={event} onSelect={setSelectedEvent} isFavorite={favorites.includes(event.id)} onToggleFavorite={toggleFavorite} />
             ))}
           </div>
 
@@ -147,10 +219,7 @@ function App() {
               <button
                 type="button"
                 className="details-button"
-                onClick={() => {
-                  setSearch("");
-                  setCategory("All events");
-                }}
+                onClick={resetFilters}
               >
                 Clear filters
               </button>
@@ -177,10 +246,10 @@ function App() {
           <span className="brand-icon">E</span> evently<span className="brand-dot">.</span>
         </a>
         <span>Discover more. Experience more.</span>
-        <span>© 2026 Evently</span>
+        <span className="build-info"><span>{environment}</span> · Build {buildVersion}</span>
       </footer>
 
-      <EventModal event={selectedEvent} onClose={() => setSelectedEvent(null)} />
+      <EventModal event={selectedEvent} onClose={closeEvent} />
     </div>
   );
 }

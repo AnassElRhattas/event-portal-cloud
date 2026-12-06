@@ -1,9 +1,10 @@
-export default function EventCard({ event, onSelect }) {
+export default function EventCard({ event, onSelect, isFavorite, onToggleFavorite }) {
   return (
     <article className="event-card">
       <div className="event-image-wrap">
-        <img src={event.image} alt={event.title} className="event-image" loading="lazy" />
+        <img src={event.image} alt={event.title} className="event-image" loading="lazy" onError={(e) => { if (!e.currentTarget.src.endsWith("/event-placeholder.svg")) e.currentTarget.src = "/event-placeholder.svg"; }} />
         <span className="event-category">{event.category}</span>
+        <button type="button" className="favorite-button" aria-label={`Favorite ${event.title}`} aria-pressed={isFavorite} onClick={() => onToggleFavorite(event.id)}><span aria-hidden="true">{isFavorite ? "♥" : "♡"}</span></button>
         <div className="event-date" aria-label={`${event.month} ${event.day}`}>
           <span>{event.month}</span>
           <strong>{event.day}</strong>
