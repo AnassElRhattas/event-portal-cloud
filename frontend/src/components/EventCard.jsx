@@ -1,4 +1,4 @@
-﻿export default function EventCard({ event, onSelect }) {
+export default function EventCard({ event, onSelect }) {
   return (
     <article className="event-card">
       <div className="event-image-wrap">

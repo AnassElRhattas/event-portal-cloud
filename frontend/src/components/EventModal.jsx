@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export default function EventModal({ event, onClose }) {
   const [registeredEventId, setRegisteredEventId] = useState(null);

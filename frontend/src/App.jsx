@@ -1,4 +1,4 @@
-﻿import { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import EventCard from "./components/EventCard";
 import EventModal from "./components/EventModal";
 import { events } from "./data/events";
