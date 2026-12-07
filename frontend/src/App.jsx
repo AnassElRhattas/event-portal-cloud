@@ -102,7 +102,7 @@ function App() {
               YOUR CITY. YOUR EXPERIENCES.
             </div>
             <h1>
-              Discovere moments<br />that <span>matter.</span>
+              Discover moments<br />that <span>matter.</span>
             </h1>
             <p>
               Find the experiences, people and ideas that make every moment memorable. Explore our demonstration catalog; events and bookings are illustrative.
