@@ -1,6 +1,6 @@
 # Evently — Event Portal Cloud
 
-Mini-projet n°7 : publier un portail d'événements avec une chaîne CI/CD (Azure Static Web Apps Free et GitHub Actions).
+publier un portail d'événements avec une chaîne CI/CD (Azure Static Web Apps Free et GitHub Actions).
 
 ## Portail
 
